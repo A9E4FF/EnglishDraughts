@@ -78,20 +78,40 @@ void test_man_promotes_on_last_rank() {
     CHECK(p.to_move() == Color::Black);
 }
 
-void test_flying_king_capture_lands_on_any_empty_square() {
-    // King on 29 jumps the man on 18 along the long diagonal.
-    // Squares 15, 11, 8 and 4 are all empty beyond it.
+void test_king_steps_one_square() {
+    // A king on 29 (bottom-left corner) has one diagonal neighbour, 25.
+    Position p = make({{29, Piece::WhiteKing}}, Color::White);
+    CHECK(notations(p.legal_moves()) == sorted({"29-25"}));
+}
+
+void test_king_captures_adjacent_piece_only() {
+    // King on 22 jumps the adjacent man on 18 and lands on 15.
+    Position p = make({{22, Piece::WhiteKing}, {18, Piece::BlackMan}}, Color::White);
+    CHECK(notations(p.legal_moves()) == sorted({"22x15"}));
+}
+
+void test_king_cannot_capture_from_distance() {
+    // The man on 18 is two squares away from the king on 29 along the diagonal,
+    // so there is no capture (English kings do not fly).
     Position p = make({{29, Piece::WhiteKing}, {18, Piece::BlackMan}}, Color::White);
-    CHECK(notations(p.legal_moves()) == sorted({"29x15", "29x11", "29x8", "29x4"}));
+    for (const std::string& n : notations(p.legal_moves())) {
+        CHECK(n.find('x') == std::string::npos);
+    }
 }
 
 void test_king_capture_blocked_when_landing_occupied() {
-    // Square 15 is occupied, so the king cannot jump 18 at all.
-    Position p = make({{29, Piece::WhiteKing}, {18, Piece::BlackMan}, {15, Piece::BlackMan}},
+    // Square 15 is occupied, so the king on 22 cannot jump 18 at all.
+    Position p = make({{22, Piece::WhiteKing}, {18, Piece::BlackMan}, {15, Piece::BlackMan}},
                       Color::White);
     for (const std::string& n : notations(p.legal_moves())) {
         CHECK(n.find('x') == std::string::npos);
     }
+}
+
+void test_king_captures_backward() {
+    // King on 15 jumps the black man on 18 backwards onto 22.
+    Position p = make({{15, Piece::WhiteKing}, {18, Piece::BlackMan}}, Color::White);
+    CHECK(notations(p.legal_moves()) == sorted({"15x22"}));
 }
 
 void test_max_capture_rule() {
@@ -141,8 +161,11 @@ int main() {
     test_capture_is_forced();
     test_men_capture_backward();
     test_man_promotes_on_last_rank();
-    test_flying_king_capture_lands_on_any_empty_square();
+    test_king_steps_one_square();
+    test_king_captures_adjacent_piece_only();
+    test_king_cannot_capture_from_distance();
     test_king_capture_blocked_when_landing_occupied();
+    test_king_captures_backward();
     test_max_capture_rule();
     test_random_playouts();
 

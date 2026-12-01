@@ -16,39 +16,21 @@ bool is_enemy(Piece p, Color me) {
 
 // Depth-first search for capture sequences of one piece. `b` is the board with the
 // moving piece already removed; captured pieces stay on it as blockers.
-void extend_captures(const std::array<Piece, kSquares>& b, Color me, bool king,
-                     int at, Move& m, std::vector<Move>& out) {
+// Men and kings capture the same way: jump an adjacent enemy piece in any of the
+// four diagonal directions, landing on the empty square directly beyond it.
+void extend_captures(const std::array<Piece, kSquares>& b, Color me, int at,
+                     Move& m, std::vector<Move>& out) {
     auto captured = [&m](int sq) { return (m.captured & (1u << sq)) != 0; };
 
     // Each candidate is (captured square, landing square).
     std::vector<std::pair<int, int>> steps;
 
     for (int d = 0; d < 4; ++d) {
-        if (!king) {
-            int mid = square_index(square_row(at) + kDr[d], square_col(at) + kDc[d]);
-            if (mid < 0 || !is_enemy(b[mid], me) || captured(mid)) continue;
-            int land = square_index(square_row(mid) + kDr[d], square_col(mid) + kDc[d]);
-            if (land < 0 || b[land] != Piece::Empty) continue;
-            steps.emplace_back(mid, land);
-        } else {
-            // Slide over empty squares to the first occupied one.
-            int r = square_row(at) + kDr[d];
-            int c = square_col(at) + kDc[d];
-            int idx = square_index(r, c);
-            while (idx >= 0 && b[idx] == Piece::Empty) {
-                r += kDr[d];
-                c += kDc[d];
-                idx = square_index(r, c);
-            }
-            if (idx < 0 || !is_enemy(b[idx], me) || captured(idx)) continue;
-            // Any empty square directly beyond the enemy piece is a landing square.
-            int r2 = square_row(idx) + kDr[d];
-            int c2 = square_col(idx) + kDc[d];
-            for (int land = square_index(r2, c2); land >= 0 && b[land] == Piece::Empty;
-                 land = square_index(r2 += kDr[d], c2 += kDc[d])) {
-                steps.emplace_back(idx, land);
-            }
-        }
+        int mid = square_index(square_row(at) + kDr[d], square_col(at) + kDc[d]);
+        if (mid < 0 || !is_enemy(b[mid], me) || captured(mid)) continue;
+        int land = square_index(square_row(mid) + kDr[d], square_col(mid) + kDc[d]);
+        if (land < 0 || b[land] != Piece::Empty) continue;
+        steps.emplace_back(mid, land);
     }
 
     if (steps.empty()) {
@@ -59,7 +41,7 @@ void extend_captures(const std::array<Piece, kSquares>& b, Color me, bool king,
     for (const auto& [mid, land] : steps) {
         m.path.push_back(land);
         m.captured |= 1u << mid;
-        extend_captures(b, me, king, land, m, out);
+        extend_captures(b, me, land, m, out);
         m.captured &= ~(1u << mid);
         m.path.pop_back();
     }
@@ -133,7 +115,7 @@ std::vector<Move> Position::legal_moves() const {
         b[i] = Piece::Empty;  // the moving piece leaves its square
         Move m;
         m.from = i;
-        extend_captures(b, me, is_king(p), i, m, captures);
+        extend_captures(b, me, i, m, captures);
     }
 
     if (!captures.empty()) {
@@ -153,11 +135,10 @@ std::vector<Move> Position::legal_moves() const {
         Piece p = sq_[i];
         if (p == Piece::Empty || owner(p) != me) continue;
         if (is_king(p)) {
+            // A king steps one square diagonally in any direction.
             for (int d = 0; d < 4; ++d) {
-                int r = square_row(i) + kDr[d];
-                int c = square_col(i) + kDc[d];
-                for (int j = square_index(r, c); j >= 0 && sq_[j] == Piece::Empty;
-                     j = square_index(r += kDr[d], c += kDc[d])) {
+                int j = square_index(square_row(i) + kDr[d], square_col(i) + kDc[d]);
+                if (j >= 0 && sq_[j] == Piece::Empty) {
                     Move m;
                     m.from = i;
                     m.path = {j};

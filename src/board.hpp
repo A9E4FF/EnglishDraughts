@@ -8,9 +8,9 @@
 // Rules implemented (English / American checkers):
 //   * Men move one square diagonally forward; they capture diagonally in any
 //     direction (backward captures are allowed).
-//   * Kings move any distance along a diagonal over empty squares ("flying kings")
-//     and capture by jumping over one enemy piece, landing on any empty square
-//     beyond it.
+//   * Kings move one square diagonally in any direction. They capture the same way
+//     as men: jump an adjacent enemy piece onto the empty square directly beyond it.
+//     There are no flying kings in English draughts.
 //   * Capturing is compulsory, and a capture sequence must be continued while
 //     possible. If several sequences exist, the one taking the most pieces must
 //     be played.

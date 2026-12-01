@@ -50,7 +50,7 @@ its testing approach.
 | 8x8 board, 32 dark squares, standard numbering 1..32 | yes |
 | Men move one step diagonally forward | yes |
 | Men capture diagonally, backward too, not sideways | yes |
-| Kings fly: move any distance, capture with any empty landing beyond the piece | yes |
+| Kings move and capture one square at a time, in all four directions (no flying kings) | yes |
 | Capture is compulsory | yes |
 | Maximum-capture rule | yes |
 | Captured pieces stay on the board until the move ends (block, and cannot be jumped twice) | yes |
@@ -58,13 +58,13 @@ its testing approach.
 | Side with no legal move loses | yes (`legal_moves()` returns empty) |
 
 Not yet covered by tests: a man that passes the promotion rank during a capture and
-keeps capturing (it must not promote), and a king capture that changes direction
-mid-sequence. The random playouts exercise both implicitly, but there is no direct test.
+keeps capturing (it must not promote), and a king that changes direction mid-capture.
+The random playouts exercise both implicitly, but there is no direct test.
 
 ## Verification status
 
 - `make test` passes: start position (7 legal moves), forced capture, backward man
-  capture, promotion, flying-king landings, blocked king capture, maximum-capture
+  capture, promotion, king steps and captures, blocked king capture, maximum-capture
   rule, and 300 random games checking invariants after every move.
 - Perft counts have **not** been checked against an external reference table yet.
   That is the next verification step.
