@@ -25,3 +25,9 @@ capture `22x15` or, for several jumps, `22x15x6`.
 ## Licence
 
 GPL-3.0, see `LICENSE`.
+
+## Windows executable
+
+`draughts.exe` in the repository root is a Windows console build, statically linked.
+It was cross-compiled on Linux with MinGW-w64 (`make windows`). It has not been run on Windows.
+Run it from a console with `draughts.exe --you white --depth 6`.
