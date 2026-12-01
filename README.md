@@ -21,3 +21,7 @@ Requires a C++17 compiler (g++ or clang++).
 Squares are numbered 1 to 32 as in standard English draughts. Black starts on
 1 to 12, White on 21 to 32, and White moves first. A step is written `22-18`, a
 capture `22x15` or, for several jumps, `22x15x6`.
+
+## Licence
+
+GPL-3.0, see `LICENSE`.
