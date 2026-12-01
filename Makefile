@@ -1,15 +1,26 @@
 CXX ?= g++
 CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -pedantic
 
-all: rules_test
+CORE := src/board.cpp src/engine.cpp
+
+all: draughts rules_test engine_test
+
+draughts: src/main.cpp $(CORE) src/board.hpp src/engine.hpp
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ src/main.cpp $(CORE)
 
 rules_test: tests/rules_test.cpp src/board.cpp src/board.hpp
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/rules_test.cpp src/board.cpp
 
-test: rules_test
+engine_test: tests/engine_test.cpp $(CORE) src/board.hpp src/engine.hpp
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/engine_test.cpp $(CORE)
+
+test: rules_test engine_test draughts
 	./rules_test
+	./engine_test
+	printf 'moves\nquit\n' | ./draughts --depth 2 > /dev/null
+	@echo "smoke test passed"
 
 clean:
-	rm -f rules_test
+	rm -f draughts rules_test engine_test
 
 .PHONY: all test clean

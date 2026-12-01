@@ -77,4 +77,9 @@ private:
 bool is_king(Piece p);
 Color owner(Piece p);  // requires p != Piece::Empty
 
+// Finds the legal move that matches `text`: "22-18", "22x15", "22x15x8", or
+// "22x8" when only the start and end square are needed to identify it.
+// Returns false and sets `error` if no legal move matches or the text is ambiguous.
+bool parse_move(const Position& pos, const std::string& text, Move& out, std::string& error);
+
 } // namespace draughts

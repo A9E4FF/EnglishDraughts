@@ -184,27 +184,88 @@ int Position::count(Color c) const {
 }
 
 std::string Position::diagram() const {
+    // Each cell is three characters. Empty dark squares show their number, so the
+    // player can read off the notation. Pieces: w/W white man/king, b/B black man/king.
     std::ostringstream os;
     for (int r = 0; r < 8; ++r) {
         for (int c = 0; c < 8; ++c) {
             int i = square_index(r, c);
             if (i < 0) {
-                os << "  ";
+                os << "   ";
                 continue;
             }
-            char ch = '.';
+            char ch = 0;
             switch (sq_[i]) {
-                case Piece::Empty:     ch = '.'; break;
+                case Piece::Empty:     break;
                 case Piece::WhiteMan:  ch = 'w'; break;
                 case Piece::WhiteKing: ch = 'W'; break;
                 case Piece::BlackMan:  ch = 'b'; break;
                 case Piece::BlackKing: ch = 'B'; break;
             }
-            os << ch << ' ';
+            if (ch != 0) {
+                os << ' ' << ch << ' ';
+            } else {
+                std::string n = std::to_string(i + 1);
+                os << (n.size() == 1 ? " " : "") << n << ' ';
+            }
         }
         os << '\n';
     }
     return os.str();
+}
+
+bool parse_move(const Position& pos, const std::string& text, Move& out, std::string& error) {
+    // Collect the numbers in the text; any other character separates them.
+    std::vector<int> nums;
+    int cur = -1;
+    for (char ch : text) {
+        if (ch >= '0' && ch <= '9') {
+            cur = (cur < 0 ? 0 : cur) * 10 + (ch - '0');
+        } else if (cur >= 0) {
+            nums.push_back(cur);
+            cur = -1;
+        }
+    }
+    if (cur >= 0) nums.push_back(cur);
+
+    if (nums.size() < 2) {
+        error = "A move needs a start and an end square, for example 22-18 or 22x15.";
+        return false;
+    }
+    for (int n : nums) {
+        if (n < 1 || n > kSquares) {
+            error = "Square numbers run from 1 to 32.";
+            return false;
+        }
+    }
+
+    const int from = nums.front() - 1;
+    const int to = nums.back() - 1;
+    std::vector<Move> matches;
+    for (const Move& m : pos.legal_moves()) {
+        if (m.from != from || m.to() != to) continue;
+        if (nums.size() > 2) {
+            // A full capture path must match every square in the text.
+            if (m.path.size() + 1 != nums.size()) continue;
+            bool same = true;
+            for (size_t k = 0; k < m.path.size(); ++k) {
+                same = same && m.path[k] == nums[k + 1] - 1;
+            }
+            if (!same) continue;
+        }
+        matches.push_back(m);
+    }
+
+    if (matches.empty()) {
+        error = "That is not a legal move here. Type 'moves' to see the legal moves.";
+        return false;
+    }
+    if (matches.size() > 1) {
+        error = "That move is ambiguous; give every square of the capture, for example 22x15x8.";
+        return false;
+    }
+    out = matches.front();
+    return true;
 }
 
 } // namespace draughts
