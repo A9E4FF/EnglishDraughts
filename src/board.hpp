@@ -6,16 +6,15 @@
 //   Black starts on 1..12, White on 21..32, White moves first.
 //
 // Rules implemented (English / American checkers):
-//   * Men move one square diagonally forward; they capture diagonally in any
-//     direction (backward captures are allowed).
+//   * Men move one square diagonally forward. They capture diagonally in any
+//     direction (backward captures are allowed), jumping one adjacent enemy piece.
 //   * Kings move one square diagonally in any direction. They capture the same way
-//     as men: jump an adjacent enemy piece onto the empty square directly beyond it.
-//     There are no flying kings in English draughts.
+//     as men. There are no flying kings in English draughts.
 //   * Capturing is compulsory, and a capture sequence must be continued while
 //     possible. If several sequences exist, the one taking the most pieces must
-//     be played.
-//   * A piece that is captured stays on the board until the move is finished, so
-//     it blocks other jumps and cannot be jumped twice.
+//     be played (the majority rule).
+//   * Captured pieces stay on the board until the move is finished, so they block
+//     other jumps and cannot be jumped twice. All of them are removed when the move ends.
 //   * A man is promoted only if its move ends on the far rank. Passing over the
 //     far rank during a capture does not promote it.
 //   * A side with no legal move loses.
@@ -44,10 +43,12 @@ struct Move {
 };
 
 // Square helpers. Internal index i corresponds to standard number i + 1.
-int         square_row(int i);
-int         square_col(int i);
-int         square_index(int row, int col);   // -1 if off the board or a light square
-std::string move_notation(const Move& m);     // "22-18" for a step, "22x15x8" for captures
+int square_row(int i);
+int square_col(int i);
+int square_index(int row, int col);   // -1 if off the board or a light square
+
+bool is_king(Piece p);
+Color owner(Piece p);                 // requires p != Piece::Empty
 
 class Position {
 public:
@@ -66,20 +67,11 @@ public:
     // Applies a move returned by legal_moves() and passes the turn.
     void apply(const Move& m);
 
-    int  count(Color c) const;  // number of pieces (men and kings) of colour c
-    std::string diagram() const;
+    int count(Color c) const;  // number of pieces (men and kings) of colour c
 
 private:
     std::array<Piece, kSquares> sq_{};
     Color turn_ = Color::White;
 };
-
-bool is_king(Piece p);
-Color owner(Piece p);  // requires p != Piece::Empty
-
-// Finds the legal move that matches `text`: "22-18", "22x15", "22x15x8", or
-// "22x8" when only the start and end square are needed to identify it.
-// Returns false and sets `error` if no legal move matches or the text is ambiguous.
-bool parse_move(const Position& pos, const std::string& text, Move& out, std::string& error);
 
 } // namespace draughts
