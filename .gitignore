@@ -1,0 +1,4 @@
+rules_test
+engine_test
+draughts
+*.o
