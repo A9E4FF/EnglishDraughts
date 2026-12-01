@@ -24,3 +24,13 @@ clean:
 	rm -f draughts rules_test engine_test
 
 .PHONY: all test clean
+
+# Windows console build (MinGW-w64, statically linked so it runs without extra DLLs).
+WIN_CXX ?= x86_64-w64-mingw32-g++-posix
+
+windows: draughts.exe
+
+draughts.exe: src/main.cpp $(CORE) src/board.hpp src/engine.hpp
+	$(WIN_CXX) $(CXXFLAGS) -static -static-libgcc -static-libstdc++ -Isrc -o $@ src/main.cpp $(CORE)
+
+.PHONY: windows
